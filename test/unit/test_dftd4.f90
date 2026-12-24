@@ -131,24 +131,40 @@ subroutine test_hessian_missing_charge(error)
    call get_dispersion2(mol, d4, param, realspace_cutoff(), energy, error=stat)
    call check(error, allocated(stat), "Missing charge model must return an error")
    if (allocated(error)) return
-   call check(error, ieee_is_nan(energy))
-   if (allocated(error)) return
+   ! Instead of: call check(error, ieee_is_nan(energy))
+   if (.not. ieee_is_nan(energy)) then
+      call test_failed(error, "Energy should be NaN")
+      return
+   end if
+!   if (allocated(error)) return
 
    call get_dispersion_hessian(mol, d4, param, realspace_cutoff(), hessian, error=stat)
    call check(error, allocated(stat), "Hybrid Hessian must propagate the error")
    if (allocated(error)) return
-   call check(error, all(ieee_is_nan(hessian)))
-   if (allocated(error)) return
+   ! Instead of: call check(error, all(ieee_is_nan(hessian)))
+   if (.not. all(ieee_is_nan(hessian))) then
+      call test_failed(error, "Hessian should be NaN")
+      return
+   end if
+   !if (allocated(error)) return
 
    call get_dispersion_hessian(mol, fallback, param, realspace_cutoff(), hessian, error=stat)
    call check(error, allocated(stat), "Numerical fallback must propagate the error")
    if (allocated(error)) return
-   call check(error, all(ieee_is_nan(hessian)))
-   if (allocated(error)) return
+   !call check(error, all(ieee_is_nan(hessian)))
+   if (.not. all(ieee_is_nan(hessian))) then
+      call test_failed(error, "Hessian should be NaN")
+      return
+   end if
+   !if (allocated(error)) return
 
    ! Existing callers without an error argument must also survive a failure.
    call get_dispersion_hessian(mol, d4, param, realspace_cutoff(), hessian)
-   call check(error, all(ieee_is_nan(hessian)))
+!   call check(error, all(ieee_is_nan(hessian)))
+   if (.not. all(ieee_is_nan(hessian))) then
+      call test_failed(error, "Hessian should be NaN")
+      return
+   end if
 end subroutine test_hessian_missing_charge
 
 
@@ -188,7 +204,11 @@ subroutine test_hessian_charge_failure(error)
       if (allocated(error)) return
       call check(error, stat%message == "Bunch-Kaufman factorization failed.")
       if (allocated(error)) return
-      call check(error, all(ieee_is_nan(hessian)))
+      !   call check(error, all(ieee_is_nan(hessian)))
+      if (.not. all(ieee_is_nan(hessian))) then
+         call test_failed(error, "Hessian should be NaN")
+         return
+      end if
       if (allocated(error)) return
 
       call get_dispersion_hessian(mol, fallback, param, realspace_cutoff(), hessian, error=stat)
@@ -196,8 +216,11 @@ subroutine test_hessian_charge_failure(error)
       if (allocated(error)) return
       call check(error, stat%message == "Bunch-Kaufman factorization failed.")
       if (allocated(error)) return
-      call check(error, all(ieee_is_nan(hessian)))
-      if (allocated(error)) return
+      ! call check(error, all(ieee_is_nan(hessian)))
+      if (.not. all(ieee_is_nan(hessian))) then
+         call test_failed(error, "Hessian should be NaN")
+         return
+      end if
       call check(error, all(mol%xyz == xyz), "Input geometry must remain unchanged")
       if (allocated(error)) return
    end do
@@ -208,8 +231,12 @@ subroutine test_hessian_charge_failure(error)
    call get_dispersion_hessian(mol, d4, param, realspace_cutoff(), hessian, error=stat)
    call check(error, .not. allocated(stat), "A successful call must clear the old error")
    if (allocated(error)) return
-   call check(error, all(ieee_is_finite(hessian)))
-   if (allocated(error)) return
+   ! call check(error, all(ieee_is_finite(hessian)))
+      if (.not. all(ieee_is_finite(hessian))) then
+         call test_failed(error, "Hessian should be finite")
+         return
+      end if
+!   if (allocated(error)) return
    call get_dispersion_hessian(mol, d4, param, realspace_cutoff(), reference)
    call check(error, maxval(abs(hessian - reference)), 0.0_wp, thr=thr2)
    if (allocated(error)) return

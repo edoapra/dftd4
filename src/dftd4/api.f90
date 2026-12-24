@@ -220,6 +220,7 @@ function new_structure_api(verror, natoms, numbers, positions, c_charge, &
    logical, allocatable :: periodic(:)
    type(vp_structure), pointer :: mol
    type(c_ptr) :: vmol
+   integer, allocatable :: num_f(:)   ! Default integer (64-bit under -fdefault-integer-8)
 
    if (debug) print'("[Info]",1x, a)', "new_structure"
 
@@ -241,8 +242,11 @@ function new_structure_api(verror, natoms, numbers, positions, c_charge, &
    end if
 
    allocate(mol)
-   call new(mol%ptr, numbers, positions, lattice=lattice, periodic=periodic, &
+   allocate(num_f(natoms))
+   num_f(:) = int(numbers(1:natoms))
+   call new(mol%ptr, num_f, positions, lattice=lattice, periodic=periodic, &
       charge=charge)
+   deallocate(num_f)
    vmol = c_loc(mol)
 
    call wrap_to_central_cell(mol%ptr%xyz, mol%ptr%lattice, mol%ptr%periodic)

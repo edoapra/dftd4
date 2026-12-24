@@ -258,7 +258,8 @@ subroutine get_rational_damping_name(functional, param, s9)
    real(wp), intent(in), optional :: s9
 
    character(len=:), allocatable :: fname
-   integer :: is, id
+   integer :: is
+   integer(df_enum) :: id
 
    is = index(functional, "/")
    if (is == 0) is = len_trim(functional) + 1
@@ -276,7 +277,7 @@ subroutine get_rational_damping_id(id, param, s9)
    !DEC$ ATTRIBUTES DLLEXPORT :: get_rational_damping_id
 
    !> Functional ID for which to retrieve the damping parameters
-   integer, intent(in) :: id
+   integer(df_enum), intent(in) :: id
 
    !> Damping parameters for the functional
    class(damping_param), allocatable, intent(out) :: param
